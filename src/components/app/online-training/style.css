@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .will-change-transform {
+    will-change: transform;
+  }
+  .ease {
+    transition: ease;
+  }
+}
+.resource_tab > div > .container:nth-child(1) {
+  @apply flex items-center  border py-2   !bg-primary text-lg font-medium indent-2 mt-3;
+}
+.resource_tab > div > .container:not(:nth-child(1)) {
+  @apply p-4 flex flex-col;
+}
+.resource_tab > div > .container:not(:nth-child(1)) > ul {
+  @apply indent-2 text-base my-2;
+}

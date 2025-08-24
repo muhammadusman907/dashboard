@@ -1,0 +1,36 @@
+# Ignore all files starting with a dot
+.*
+
+# Dependency management
+package.json
+package-lock.json
+yarn.lock
+node_modules/
+
+# Build artifacts
+dist/
+build/
+*.min.js
+*.min.css
+
+# Configuration files
+.eslintrc.*
+.prettierrc.*
+.prettierrc
+eslint.config.js
+tsconfig.json
+tailwind.config.js
+postcss.config.js
+
+# IDE specific
+.vscode/
+.idea/
+
+# Temporary or cache
+.cache/
+.temp/
+
+# Logs and test results
+*.log
+*.txt
+coverage/

@@ -1,0 +1,73 @@
+# GitHub Action Testing for git commands through AWS SSM2
+name: Build and Deploy EHS
+
+on:
+  push:
+    branches:
+      - main
+      - qa
+      - staging
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      NODE_OPTIONS: "--max_old_space_size=4096"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Determine Environment Variables
+        id: set-env
+        run: |
+          if [ "${{ github.ref_name }}" == "main" ]; then
+            echo "s3_bucket=${{ secrets.AWS_S3_BUCKET }}" >> $GITHUB_ENV
+            echo "cloudfront_id=${{ secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+            echo "env_file_secret=ENV_FILE" >> $GITHUB_ENV
+          elif [ "${{ github.ref_name }}" == "qa" ]; then
+            echo "s3_bucket=${{ secrets.AWS_S3_BUCKET }}" >> $GITHUB_ENV
+            echo "cloudfront_id=${{ secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
+            echo "env_file_secret=ENV_FILE_QA" >> $GITHUB_ENV
+          elif [ "${{ github.ref_name }}" == "staging" ]; then
+            echo "s3_bucket=${{ secrets.AWS_S3_BUCKET_STAGING }}" >> $GITHUB_ENV
+            echo "cloudfront_id=${{ secrets.AWS_DISTRIBUTION_ID_STAGING }}" >> $GITHUB_ENV
+            echo "env_file_secret=ENV_FILE_STAGING" >> $GITHUB_ENV
+          fi
+
+      - name: Create .env File
+        run: echo '${{ secrets[env.env_file_secret] }}' | base64 -d > .env
+
+      - name: Cache Dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Install Dependencies
+        run: yarn install
+
+      - name: Build Project
+        run: yarn run build
+
+      - name: Deploy to S3
+        run: aws s3 cp ${{ github.workspace }}/dist/ s3://${{ env.s3_bucket }}/ --recursive
+
+
+      - name: Invalidate CloudFront Cache
+        run: |
+          invalidation_id=$(aws cloudfront create-invalidation \
+            --distribution-id ${{ env.cloudfront_id }} \
+            --paths "/*" \
+            --query 'Invalidation.Id' --output text)
+          echo "Invalidation ID: $invalidation_id"

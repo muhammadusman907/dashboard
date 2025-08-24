@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="api-base-url" content="%VITE_API_URL%" />
+    <meta name="bucket-url" content="%VITE_CLOUD_FRONT_URL%" />
+    <title>Scorm</title>
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        text-align: center;
+      }
+
+      h5 {
+        padding: 20px;
+        border-radius: 8px;
+        max-width: 80%;
+        line-height: 1.5;
+      }
+    </style>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <!-- <script type="text/javascript">
+      window.API_BASE_URL = '%VITE_API_URL%'
+      window.BUCKET_URL = '%VITE_CLOUD_FRONT_URL%'
+      window.PUBLIC_SCORM_PACKAGE = 'LOTO_LATEST/'
+      // init();
+    </script> -->
+    <script src="/constants.js">
+
+      console.log('constants.js', constants)
+    </script>
+    <script type="text/javascript" src="./js/services/wrapper.js"></script>
+  </head>
+  <body>
+    <input type="hidden" id="cookieNameAlt" size="50" />
+    <h5>
+      We launched your course in a new window but if you do not see it, a popup
+      blocker may be preventing it from opening. Please disable popup blockers
+      for this site.
+    </h5>
+  </body>
+</html>
